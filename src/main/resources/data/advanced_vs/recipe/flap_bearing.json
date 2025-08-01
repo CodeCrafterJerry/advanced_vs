@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O",
+    "g"
+  ],
+  "key": {
+    "O": {
+      "item": "create:copper_casing"
+    },
+    "g": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:flap_bearing",
+    "count": 1
+  }
+}

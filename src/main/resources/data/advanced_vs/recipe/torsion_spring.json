@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O",
+    "g",
+    "_"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:slime_ball"
+    },
+    "g": {
+      "item": "create:andesite_casing"
+    },
+    "_": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:torsion_spring",
+    "count": 1
+  }
+}

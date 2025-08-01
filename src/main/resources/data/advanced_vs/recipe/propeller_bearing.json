@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "/O/",
+    "OgO",
+    "/_/"
+  ],
+  "key": {
+    "/": {
+      "item": "create:andesite_alloy"
+    },
+    "O": {
+      "item": "create:zinc_ingot"
+    },
+    "g": {
+      "item": "create:brass_block"
+    },
+    "_": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:propeller_bearing",
+    "count": 1
+  }
+}

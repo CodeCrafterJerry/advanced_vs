@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O",
+    "g"
+  ],
+  "key": {
+    "O": {
+      "item": "create:brass_block"
+    },
+    "g": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:rotator",
+    "count": 1
+  }
+}

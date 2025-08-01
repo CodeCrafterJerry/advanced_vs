@@ -1,0 +1,39 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "advanced_vs:block/basin",
+		"3": "advanced_vs:block/fan_blades",
+		"particle": "advanced_vs:block/basin"
+	},
+	"elements": [
+		{
+			"from": [0, 3.875, 2],
+			"to": [12, 15.875, 3],
+			"rotation": {"angle": -22.5, "axis": "z", "origin": [1.45, 3.875, 3]},
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#3"},
+				"east": {"uv": [2, 9.5, 6.5, 14.5], "texture": "#0"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#3"},
+				"west": {"uv": [2, 9.5, 6.5, 14.5], "texture": "#0"},
+				"up": {"uv": [2, 9.5, 6.5, 14.5], "rotation": 270, "texture": "#0"},
+				"down": {"uv": [2, 9.5, 6.5, 14.5], "rotation": 90, "texture": "#0"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "interior",
+			"origin": [7, 2, 2],
+			"color": 0,
+			"children": [
+				{
+					"name": "Fanblades",
+					"origin": [7, 2, 2],
+					"color": 0,
+					"children": [0]
+				}
+			]
+		}
+	]
+}

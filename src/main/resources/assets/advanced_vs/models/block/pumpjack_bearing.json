@@ -1,0 +1,137 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"parent": "create:block/bearing/block",
+	"textures": {
+		"0": "advanced_vs:block/pumpjack_bearing/brass_tunnel_top",
+		"1": "advanced_vs:block/pumpjack_bearing/brass_gearbox",
+		"4": "advanced_vs:block/pumpjack_bearing/piston_side",
+		"5": "advanced_vs:block/pumpjack_bearing/sticker",
+		"6": "advanced_vs:block/pumpjack_bearing/sticker_side",
+		"particle": "create:brass_tunnel_top"
+	},
+	"render_type": "cutout",
+	"elements": [
+		{
+			"from": [0, 0, 6],
+			"to": [2, 14, 16],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 14], "rotation": 180, "texture": "#1"},
+				"east": {"uv": [2, 0, 16, 16], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [0, 2, 2, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 14, 16], "rotation": 270, "texture": "#0"},
+				"up": {"uv": [0, 0, 2, 16], "texture": "#0"},
+				"down": {"uv": [14, 0, 16, 16], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [2, 0, 6],
+			"to": [14, 2, 16],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"north": {"uv": [2, 0, 14, 2], "rotation": 180, "texture": "#1"},
+				"east": {"uv": [14, 0, 16, 16], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [2, 14, 14, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 2, 16], "rotation": 270, "texture": "#0"},
+				"up": {"uv": [2, 0, 14, 16], "texture": "#0"},
+				"down": {"uv": [2, 0, 14, 16], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [2, 2, 6],
+			"to": [14, 14, 15],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"north": {"uv": [2, 2, 14, 14], "rotation": 180, "texture": "#1"},
+				"east": {"uv": [2, 0, 14, 16], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [2, 2, 14, 14], "texture": "#1"},
+				"west": {"uv": [2, 0, 14, 16], "rotation": 270, "texture": "#0"},
+				"up": {"uv": [2, 0, 14, 16], "texture": "#0"},
+				"down": {"uv": [2, 0, 14, 16], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [14, 0, 6],
+			"to": [16, 14, 16],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"north": {"uv": [14, 0, 16, 14], "rotation": 180, "texture": "#1"},
+				"east": {"uv": [2, 0, 16, 16], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [14, 2, 16, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 14, 16], "rotation": 270, "texture": "#0"},
+				"up": {"uv": [14, 0, 16, 16], "texture": "#0"},
+				"down": {"uv": [0, 0, 2, 16], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [0, 14, 6],
+			"to": [16, 16, 16],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"north": {"uv": [0, 14, 16, 16], "rotation": 180, "texture": "#1"},
+				"east": {"uv": [0, 0, 2, 16], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [0, 0, 16, 2], "texture": "#1"},
+				"west": {"uv": [14, 0, 16, 16], "rotation": 270, "texture": "#0"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#0"},
+				"down": {"uv": [0, 0, 16, 16], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [6, 6, 4],
+			"to": [10, 10, 9],
+			"rotation": {"angle": 0, "axis": "x", "origin": [14, 14, 1]},
+			"faces": {
+				"east": {"uv": [0, 0, 5, 4], "rotation": 180, "texture": "#4"},
+				"west": {"uv": [0, 0, 5, 4], "texture": "#4"},
+				"up": {"uv": [0, 0, 5, 4], "rotation": 90, "texture": "#4"},
+				"down": {"uv": [0, 0, 5, 4], "rotation": 270, "texture": "#4"}
+			}
+		},
+		{
+			"from": [0, 0, 0],
+			"to": [16, 16, 6],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 8, 0]},
+			"faces": {
+				"north": {"uv": [0, 0, 8, 8], "rotation": 180, "texture": "#5"},
+				"east": {"uv": [0, 0, 16, 8], "rotation": 90, "texture": "#6"},
+				"west": {"uv": [0, 0, 16, 8], "rotation": 270, "texture": "#6"},
+				"up": {"uv": [0, 0, 16, 8], "texture": "#6"},
+				"down": {"uv": [0, 0, 16, 8], "rotation": 180, "texture": "#6"}
+			}
+		}
+	],
+	"groups": [
+		0,
+		1,
+		2,
+		3,
+		4,
+		{
+			"name": "Piston Block",
+			"origin": [8, 8, 8],
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "Piston Head",
+			"origin": [14, 28, 14],
+			"color": 0,
+			"children": [5]
+		},
+		{
+			"name": "Piston Block",
+			"origin": [8, 8, 8],
+			"color": 0,
+			"children": [6]
+		},
+		{
+			"name": "Piston Head",
+			"origin": [14, 28, 14],
+			"color": 0,
+			"children": []
+		}
+	]
+
+
+}

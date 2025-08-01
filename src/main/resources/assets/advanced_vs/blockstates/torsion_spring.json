@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "advanced_vs:block/torsion_spring"
+    },
+    "facing=east": {
+      "model": "advanced_vs:block/torsion_spring",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "advanced_vs:block/torsion_spring",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "advanced_vs:block/torsion_spring",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "advanced_vs:block/torsion_spring",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "advanced_vs:block/torsion_spring",
+      "x": 90
+    }
+  }
+}

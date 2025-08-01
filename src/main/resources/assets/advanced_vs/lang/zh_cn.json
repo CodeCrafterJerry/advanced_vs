@@ -1,0 +1,14 @@
+{
+  "block.advanced_vs.thruster": "推进器",
+  "block.advanced_vs.rotator": "旋转器",
+  "block.advanced_vs.phy_bearings": "物理轴承",
+  "block.advanced_vs.torsion_spring": "转角控制器",
+  "block.advanced_vs.flap_bearing": "襟翼轴承",
+  "kinetics.max_angle_controller.flapbearing_max_angle": "襟翼轴承最大旋转角度",
+  "create.gui.goggles.thruster.status.adequate_fuel": "燃油充足",
+  "create.gui.goggles.thruster.status.no_fuel": "燃油不足",
+  "create.gui.goggles.thruster.status.power_fuel": "正在运行",
+  "create.gui.goggles.thruster.status.error_fuel": "状态异常",
+  "create.gui.goggles.thruster.status": "状态",
+  "itemGroup.AdvancedVS": "扩展VS"
+}

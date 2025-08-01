@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "/O/",
+    "OgO",
+    "/_/"
+  ],
+  "key": {
+    "/": {
+      "item": "create:brass_ingot"
+    },
+    "O": {
+      "item": "create:fluid_pipe"
+    },
+    "g": {
+      "item": "create:brass_block"
+    },
+    "_": {
+      "item": "create:propeller"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:thruster",
+    "count": 1
+  }
+}

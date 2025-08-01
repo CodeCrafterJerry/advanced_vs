@@ -1,0 +1,50 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"parent": "create:block/bearing/block",
+	"textures": {
+		"5": "advanced_vs:block/pumpjack_bearing/sticker",
+		"particle": "create:brass_tunnel_top"
+	},
+	"elements": [
+		{
+			"from": [1, 1, -1],
+			"to": [15, 15, 4],
+			"rotation": {"angle": 0, "axis": "y", "origin": [9, 9, -4]},
+			"faces": {
+				"north": {"uv": [8.5, 8.5, 15.5, 15.5], "rotation": 180, "texture": "#5"},
+				"east": {"uv": [8.5, 0, 15.5, 2.5], "rotation": 90, "texture": "#5"},
+				"south": {"uv": [0.5, 8.5, 7.5, 15.5], "texture": "#5"},
+				"west": {"uv": [8.5, 0, 15.5, 2.5], "rotation": 270, "texture": "#5"},
+				"up": {"uv": [8.5, 0, 15.5, 2.5], "texture": "#5"},
+				"down": {"uv": [8.5, 0, 15.5, 2.5], "rotation": 180, "texture": "#5"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "Piston Block",
+			"origin": [8, 8, 8],
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "Piston Head",
+			"origin": [14, 28, 14],
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "Piston Block",
+			"origin": [8, 8, 8],
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "Piston Head",
+			"origin": [14, 28, 14],
+			"color": 0,
+			"children": [0]
+		}
+	]
+}

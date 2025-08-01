@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "net.ccvm.advancedvs.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "KineticBlockEntityMixin",
+    "SailBlockMixin",
+    "TileEntityDigitalMinermixin"
+  ],
+  "client": [
+  ],
+  "minVersion": "0.8"
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "/O/",
+    "OgO",
+    "/_/"
+  ],
+  "key": {
+    "/": {
+      "item": "create:andesite_alloy"
+    },
+    "O": {
+      "item": "create:copper_casing"
+    },
+    "g": {
+      "item": "create:brass_casing"
+    },
+    "_": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:turbojet_engine",
+    "count": 1
+  }
+}

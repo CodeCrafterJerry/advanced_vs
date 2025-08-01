@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Not specified"
+
+[[mods]]
+modId="advanced_vs"
+version="1.0.9"
+displayName="Advanced VS"
+displayURL="https://ccvm.top/mods/advanced_vs"
+credits="一个瓦尔基里的扩展mod添加了一些好玩的方块和航空学的大饼"
+authors="jerry"
+
+# Start of user code block mod configuration
+# End of user code block mod configuration
+
+[[dependencies.advanced_vs]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.65,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.advanced_vs]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="AFTER"
+    side="BOTH"
+[[mixins]]
+    config="advanced_vs.mixins.json"
+
+
+
+# Start of user code block dependencies configuration
+# End of user code block dependencies configuration

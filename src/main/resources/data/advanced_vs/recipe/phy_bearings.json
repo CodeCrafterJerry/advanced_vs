@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O",
+    "g"
+  ],
+  "key": {
+    "O": {
+      "item": "create:sticker"
+    },
+    "g": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "advanced_vs:phy_bearings",
+    "count": 1
+  }
+}
