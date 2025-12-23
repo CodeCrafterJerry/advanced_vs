@@ -53,7 +53,7 @@ repositories {
 }
 
 neoForge {
-    version = "21.1.174"
+    version = "21.1.200"
 
     runs {
         client {
@@ -97,18 +97,21 @@ dependencies {
     implementation("dev.engine-room.flywheel:flywheel-neoforge-api-${property("minecraft_version")}:${property("forge_flywheel_version")}")
     implementation("dev.engine-room.flywheel:flywheel-neoforge-${property("minecraft_version")}:${property("forge_flywheel_version")}")
     implementation("com.tterrag.registrate:Registrate:${property("forge_registrate_version")}")
-    implementation("maven.modrinth:mekanism:10.7.14.79")
+    implementation("maven.modrinth:mekanism:10.7.17.83")
     implementation("maven.modrinth:geckolib:DTo3uxPN")
-    implementation("blank:valkyrienskies-1.21.1:2.5.0")
+    implementation("blank:valkyrienskies-1.21.1:2.4.0")
     runtimeOnly("maven.modrinth:jei:3dgEkJue")
 
     //implementation("blank:clockwork-1.20.1:0.1.16")
     // 引入NeoForge能量模块依赖
     //compileOnly "net.neoforged:neoforge-energy:1.21.1"
-    compileOnly ("org.valkyrienskies.core:api:${vs_core_version}")
-    compileOnly ("org.valkyrienskies.core:api-game:${vs_core_version}")
-    compileOnly ("org.valkyrienskies.core:util:${vs_core_version}")
-    compileOnly ("org.valkyrienskies.core:impl:${vs_core_version}")
+    // vs-core
+    compileOnly("org.valkyrienskies.core:impl:${vs_core_version}")
+    compileOnly("org.valkyrienskies.core:api:${vs_core_version}")
+    compileOnly("org.valkyrienskies.core:internal:${vs_core_version}")
+    compileOnly("org.valkyrienskies.core:util:${vs_core_version}")
+
+
     /*implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")

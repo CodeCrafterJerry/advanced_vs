@@ -4,23 +4,13 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.logistics.chute.AbstractChuteBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.ccvm.advancedvs.AdvancedVsModContents;
-import net.ccvm.advancedvs.block.Physicalbearings.phybearingsblockentity;
-import net.ccvm.advancedvs.ship.Executiveforce;
 import net.ccvm.advancedvs.ship.ThrusterData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.valkyrienskies.core.api.ships.ServerShip;
@@ -29,7 +19,6 @@ import org.valkyrienskies.mod.common.util.VectorConversionsMCKt;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 
 public class thrusterblock extends DirectionalKineticBlock implements IBE<thrusterblockentity> {
     // 使用 BlockStateProperties 中的已有方向属性，方便且标准
@@ -83,7 +72,6 @@ public class thrusterblock extends DirectionalKineticBlock implements IBE<thrust
                 ThrusterData data = new ThrusterData();
                 data.setship(ship);
                 data.setPos(pos);
-                Executiveforce.Thrusterremove(data);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
@@ -100,7 +88,6 @@ public class thrusterblock extends DirectionalKineticBlock implements IBE<thrust
                 data.setship(ship);
                 data.setPos(pos);
                 //Create and add applier
-                Executiveforce.Thrusterput(data);
                 //ForceInducedShip.getOrCreate(ship);
             }
         }

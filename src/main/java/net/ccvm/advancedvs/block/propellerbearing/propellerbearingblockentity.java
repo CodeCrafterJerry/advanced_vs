@@ -14,17 +14,12 @@ import com.simibubi.create.content.contraptions.bearing.IBearingBlockEntity;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
-import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.ccvm.advancedvs.Config;
-import net.ccvm.advancedvs.ship.Executiveforce;
-import net.ccvm.advancedvs.ship.ForceInducedShip;
 import net.ccvm.advancedvs.ship.ThrusterData;
-import net.ccvm.advancedvs.thruster.thrusterblock;
 import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,14 +31,22 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3d;
+import org.valkyrienskies.core.api.VsBeta;
+import org.valkyrienskies.core.api.ships.PhysShip;
 import org.valkyrienskies.core.api.ships.ServerShip;
+import org.valkyrienskies.core.api.util.PhysTickOnly;
+import org.valkyrienskies.core.api.world.PhysLevel;
+import org.valkyrienskies.core.api.world.properties.DimensionIdKt;
+import org.valkyrienskies.mod.api.BlockEntityPhysicsListener;
 import org.valkyrienskies.mod.common.VSGameUtilsKt;
-import org.valkyrienskies.mod.common.util.VectorConversionsMCKt;
 
+import static net.ccvm.advancedvs.ship.Thruster.applyforce;
+@PhysTickOnly
 public class propellerbearingblockentity extends GeneratingKineticBlockEntity
-        implements IBearingBlockEntity, IDisplayAssemblyExceptions {
+        implements IBearingBlockEntity, IDisplayAssemblyExceptions, BlockEntityPhysicsListener {
     protected ScrollOptionBehaviour<RotationMode> movementMode;
     protected ControlledContraptionEntity movedContraption;
     protected float angle;
@@ -53,6 +56,12 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
     protected AssemblyException lastException;
     protected double sequencedAngleLimit;
     protected boolean run;
+    private static final Vector3d worldForceDirection = new Vector3d();
+    private static final Vector3d worldForce = new Vector3d();
+    private int maxSpeed=0;
+    private int thrust=0;
+    private static Vector3d relativePos = new Vector3d();
+    private DimensionIdKt dimension;
 
     private float prevAngle;
 
@@ -221,7 +230,7 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
     }
 
     public void disassemble() {
-        if (!running && movedContraption == null)
+        if (!running)
             return;
         angle = 0;
         sequencedAngleLimit = -1;
@@ -229,11 +238,14 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
             applyRotation();
         if (movedContraption != null) {
             movedContraption.disassemble();
+            thrust = 0;
+            maxSpeed =0;
+            running = false;
             AllSoundEvents.CONTRAPTION_DISASSEMBLE.playOnServer(level, worldPosition);
         }
 
         movedContraption = null;
-        running = false;
+
         updateGeneratedRotation();
         assembleNextTick = false;
         sendData();
@@ -296,30 +308,19 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
                 if (!(cc instanceof BearingContraption)) return;
 
                 int sailBlocks = ((BearingContraption) cc).getSailBlocks();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getNormal()));
-                data.setThrust(5*speed*sailBlocks*(float)Config.generatorpropellersailperforce);
-                data.setship(ship);
-                data.setPos(getBlockPos());
+                thrust= (int) (5*speed*sailBlocks*(float)Config.generatorpropellersailperforce);
                 if (speed*sailBlocks/32>Config.generator_propeller_speed||speed*sailBlocks/32<-Config.generator_propeller_speed)
-                {data.setmaxspeed((int) (speed*sailBlocks/128));} else if (speed<0) {
-                    data.setmaxspeed((int) -Config.generator_propeller_speed);
-                }else{data.setmaxspeed((int) Config.generator_propeller_speed);}
-
-                //Create and add applier
-                Executiveforce.Thrusterput(data);
-                ForceInducedShip.getOrCreate(ship);
-
+                {
+                    maxSpeed=((int) (speed*sailBlocks/128));
+                } else if (speed<0) {
+                    maxSpeed=((int) -Config.generator_propeller_speed);
+                }else{
+                    maxSpeed=((int) Config.generator_propeller_speed);
+                }
             }
         } else {
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
-            if (ship != null) {
-                ThrusterData data = new ThrusterData();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getNormal()));
-                data.setPos(getBlockPos());
-                data.setship(ship);
-                Executiveforce.Thrusterremove(data);
-            }
-
+            thrust = 0;
+            maxSpeed =0;
         }
 
 
@@ -391,10 +392,6 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
         return movedContraption == contraption;
     }
 
-    public boolean isRunning() {
-        return running;
-    }
-
     @Override
     public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         if (super.addToTooltip(tooltip, isPlayerSneaking))
@@ -422,5 +419,22 @@ public class propellerbearingblockentity extends GeneratingKineticBlockEntity
 
     public ControlledContraptionEntity getMovedContraption() {
         return movedContraption;
+    }
+
+    @Override
+    public @NotNull String getDimension() {
+        return dimension.toString();
+    }
+
+    @VsBeta
+    @Override
+    public void physTick(@Nullable PhysShip physShip, @NotNull PhysLevel physLevel) {
+        if (speed!=0&&running) applyforce(physShip,maxSpeed,thrust,getBlockPos(),getBlockState());
+    }
+
+
+    @Override
+    public void setDimension(@NotNull String s) {
+
     }
 }

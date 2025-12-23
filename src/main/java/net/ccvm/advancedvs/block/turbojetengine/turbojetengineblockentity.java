@@ -1,50 +1,47 @@
 package net.ccvm.advancedvs.block.turbojetengine;
 
-import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.ccvm.advancedvs.AdvancedVsModContents;
 import net.ccvm.advancedvs.AdvancedVsParticleType;
 import net.ccvm.advancedvs.Config;
-import net.ccvm.advancedvs.ship.Executiveforce;
-import net.ccvm.advancedvs.ship.ForceInducedShip;
 import net.ccvm.advancedvs.ship.ThrusterData;
-import net.ccvm.advancedvs.thruster.thrusterblock;
 import net.createmod.catnip.lang.LangBuilder;
-import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
+import org.valkyrienskies.core.api.VsBeta;
+import org.valkyrienskies.core.api.ships.PhysShip;
 import org.valkyrienskies.core.api.ships.ServerShip;
+import org.valkyrienskies.core.api.util.PhysTickOnly;
+import org.valkyrienskies.core.api.world.PhysLevel;
+import org.valkyrienskies.core.api.world.properties.DimensionIdKt;
+import org.valkyrienskies.mod.api.BlockEntityPhysicsListener;
 import org.valkyrienskies.mod.common.VSGameUtilsKt;
-import org.valkyrienskies.mod.common.util.VectorConversionsMCKt;
-import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
-import java.util.Random;
 
 import static net.ccvm.advancedvs.block.Physicalbearings.phybearingsblock.FACING;
-
-public class turbojetengineblockentity extends KineticBlockEntity implements GeoBlockEntity {
+import static net.ccvm.advancedvs.ship.Thruster.applyforce;
+@PhysTickOnly
+public class turbojetengineblockentity extends KineticBlockEntity implements GeoBlockEntity, BlockEntityPhysicsListener {
     //protected static final RawAnimation DEPLOY_ANIM = RawAnimation.begin().thenPlay("misc.deploy").thenLoop("misc.idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final SmartFluidTank internalTank = new SmartFluidTank(200, this::onTankChanged);
@@ -60,6 +57,9 @@ public class turbojetengineblockentity extends KineticBlockEntity implements Geo
     private Direction inputside=Direction.UP;
     private int thruster= 0;
     private int currentTick = 0;
+    private int maxSpeed=0;
+    private int thrust=0;
+    private DimensionIdKt dimension;
     public turbojetengineblockentity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
         handler = new IFluidHandler() {
@@ -185,46 +185,26 @@ public class turbojetengineblockentity extends KineticBlockEntity implements Geo
         }
         if (level.isClientSide()) return;
         if (thruster>0&&100>thruster){
-            internalTank.drain((int) (thruster*0.8),IFluidHandler.FluidAction.EXECUTE);
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
+            internalTank.drain((int) (thruster*0.3),IFluidHandler.FluidAction.EXECUTE);
+            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipManagingPos(level, getBlockPos());
             if (ship != null) {
-                //Create thruster data
-                ThrusterData data = new ThrusterData();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getOpposite().getNormal()));
-                data.setThrust(1000*thruster*(float)Config.generator_thruster_force);
-                data.setship(ship);
-                data.setPos(getBlockPos());
-                data.setmaxspeed((int) (thruster*Config.generator_thruster_speed/15));
-                //Create and add applier
-                Executiveforce.Thrusterput(data);
-                ForceInducedShip.getOrCreate(ship);
-
+                thrust= (int) (-1000*thruster*(float)Config.generator_thruster_force);
+                maxSpeed=(int) (thruster*Config.generator_thruster_speed/15);
             }
         }
         if (100<thruster){
-            internalTank.drain((int) (thruster*1.5),IFluidHandler.FluidAction.EXECUTE);
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
+            internalTank.drain((int) (thruster),IFluidHandler.FluidAction.EXECUTE);
+            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipManagingPos(level, getBlockPos());
             if (ship != null) {
-                //Create thruster data
-                ThrusterData data = new ThrusterData();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getOpposite().getNormal()));
-                data.setThrust(2000*thruster*(float)Config.generator_thruster_force);
-                data.setship(ship);
-                data.setPos(getBlockPos());
-                data.setmaxspeed((int) (2*thruster*Config.generator_thruster_speed/30));
-                //Create and add applier
-                Executiveforce.Thrusterput(data);
-                ForceInducedShip.getOrCreate(ship);
-
+                thrust= (int) (-2000*thruster*(float)Config.generator_thruster_force);
+                maxSpeed=(int) (2*thruster*Config.generator_thruster_speed/30);
             }
         }
         if (thruster==0){
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
+            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipManagingPos(level, getBlockPos());
             if (ship != null) {
-                ThrusterData data = new ThrusterData();
-                data.setship(ship);
-                data.setPos(getBlockPos());
-                Executiveforce.Thrusterremove(data);
+                thrust=0;
+                maxSpeed=0;
             }
         }
     }
@@ -300,7 +280,6 @@ public class turbojetengineblockentity extends KineticBlockEntity implements Geo
                 ThrusterData data = new ThrusterData();
                 data.setship(ship);
                 data.setPos(getBlockPos());
-                Executiveforce.Thrusterremove(data);
             }
         }
         thruster=0;
@@ -308,5 +287,20 @@ public class turbojetengineblockentity extends KineticBlockEntity implements Geo
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
+    }
+
+    @Override
+    public @NotNull String getDimension() {
+        return dimension.toString();
+    }
+    @VsBeta
+    @Override
+    public void physTick(@Nullable PhysShip physShip, @NotNull PhysLevel physLevel) {
+        if (maxSpeed!=0) applyforce(physShip,maxSpeed,thrust,getBlockPos(),getBlockState());
+    }
+
+    @Override
+    public void setDimension(@NotNull String s) {
+
     }
 }

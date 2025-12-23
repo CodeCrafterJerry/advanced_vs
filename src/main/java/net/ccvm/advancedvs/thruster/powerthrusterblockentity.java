@@ -4,31 +4,23 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.ccvm.advancedvs.AdvancedVsMod;
 import net.ccvm.advancedvs.AdvancedVsModContents;
 import net.ccvm.advancedvs.Config;
 import net.ccvm.advancedvs.energy.IEnergyProvider;
 import net.ccvm.advancedvs.energy.InternalEnergyStorage;
-import net.ccvm.advancedvs.ship.Executiveforce;
-import net.ccvm.advancedvs.ship.ForceInducedShip;
 import net.ccvm.advancedvs.ship.ThrusterData;
-import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.valkyrienskies.core.api.ships.ServerShip;
 import org.valkyrienskies.mod.common.VSGameUtilsKt;
 import org.valkyrienskies.mod.common.util.VectorConversionsMCKt;
@@ -112,8 +104,6 @@ public class powerthrusterblockentity extends SmartBlockEntity implements IHaveG
                 data.setmaxspeed((int) (getMaxInputSignal()*Config.generator_thruster_speed/14));
                 energy.setEnergy(energy.getEnergyStored()-5);
                 //Create and add applier
-                Executiveforce.Thrusterput(data);
-                ForceInducedShip.getOrCreate(ship);
                 speed = getMaxInputSignal()*3;
 
             }
@@ -124,7 +114,6 @@ public class powerthrusterblockentity extends SmartBlockEntity implements IHaveG
                 data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(powerthrusterblock.FACING).getNormal()));
                 data.setPos(getBlockPos());
                 data.setship(ship);
-                Executiveforce.Thrusterremove(data);
                 speed =1;
             }
             isThrust = false;

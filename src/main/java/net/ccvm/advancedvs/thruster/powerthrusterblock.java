@@ -1,6 +1,5 @@
 package net.ccvm.advancedvs.thruster;
 
-import net.ccvm.advancedvs.ship.Executiveforce;
 import net.ccvm.advancedvs.ship.ThrusterData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +63,6 @@ public class powerthrusterblock extends Block implements EntityBlock {
                 ThrusterData data = new ThrusterData();
                 data.setship(ship);
                 data.setPos(pos);
-                Executiveforce.Thrusterremove(data);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
@@ -81,7 +79,6 @@ public class powerthrusterblock extends Block implements EntityBlock {
                 data.setship(ship);
                 data.setPos(pos);
                 //Create and add applier
-                Executiveforce.Thrusterput(data);
                 //ForceInducedShip.getOrCreate(ship);
             }
         }

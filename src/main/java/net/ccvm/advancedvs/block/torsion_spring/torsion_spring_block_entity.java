@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 
-public class torsion_spring_block_entity extends GeneratingKineticBlockEntity {
+public class torsion_spring_block_entity extends GeneratingKineticBlockEntity{
     public torsion_spring_block_entity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
     }

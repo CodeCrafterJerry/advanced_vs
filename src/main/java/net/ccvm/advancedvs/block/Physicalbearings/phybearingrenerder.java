@@ -40,7 +40,7 @@ public class phybearingrenerder extends KineticBlockEntityRenderer<phybearingsbl
                 CachedBuffers.partialFacing(Advancedmodel.PHY_BEARING, be.getBlockState(), direction.getOpposite());
 
         float time = AnimationTickHolder.getRenderTime(be.getLevel());
-        float speed = be.getSpeed() * 5;
+        float speed = be.getSpeed();
         if (speed > 0)
             speed = Mth.clamp(speed, 80, 64 * 20);
         if (speed < 0)

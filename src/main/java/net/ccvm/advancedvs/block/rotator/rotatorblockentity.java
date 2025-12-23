@@ -1,26 +1,34 @@
 package net.ccvm.advancedvs.block.rotator;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import net.ccvm.advancedvs.ship.Executiveforce;
-import net.ccvm.advancedvs.ship.ForceInducedShip;
+import net.ccvm.advancedvs.ship.rotator;
 import net.ccvm.advancedvs.ship.rotatordata;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.*;
-import org.valkyrienskies.core.api.ships.ServerShip;
-import org.valkyrienskies.mod.common.VSGameUtilsKt;
+import org.valkyrienskies.core.api.VsBeta;
+import org.valkyrienskies.core.api.ships.PhysShip;
+import org.valkyrienskies.core.api.util.PhysTickOnly;
+import org.valkyrienskies.core.api.world.PhysLevel;
+import org.valkyrienskies.core.api.world.properties.DimensionIdKt;
+import org.valkyrienskies.mod.api.BlockEntityPhysicsListener;
 
 import static net.ccvm.advancedvs.block.Physicalbearings.phybearingsblock.FACING;
 
-public class rotatorblockentity extends KineticBlockEntity {
+@PhysTickOnly
+public class rotatorblockentity extends KineticBlockEntity implements BlockEntityPhysicsListener {
     private float oldspeed;
     private float oldredstone;
-    private float forceMagnitude = 1;
+    private float forceMagnitude = 0.000001F;
     private boolean isrun = false;
     private int currentTick = 0;
+    private Vector3d force = new Vector3d();
+    private DimensionIdKt dimension;
     public rotatorblockentity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
 
@@ -32,63 +40,45 @@ public class rotatorblockentity extends KineticBlockEntity {
         currentTick++;
         boolean powered = getMaxInputSignal() > 0;
         if(getMaxInputSignal()>0&&isrun==false&currentTick % (1 * 2) == 0){
-            forceMagnitude = getMaxInputSignal()*getMaxInputSignal();
-            forceMagnitude = forceMagnitude * getSpeed();
-            Direction facing = getBlockState().getValue(FACING);
-            Vector3d pos =new Vector3d(getBlockPos().getX(),getBlockPos().getY(),getBlockPos().getZ());
-            ServerShip ship = VSGameUtilsKt.getShipObjectManagingPos((ServerLevel) getLevel(), pos);
-            if(ship == null){return;}
-            Vector3d torque = new Vector3d(); // 扭矩向量 (x,y,z)
-
+        forceMagnitude = getMaxInputSignal()*getMaxInputSignal();
+        forceMagnitude = forceMagnitude * getSpeed();
+        Direction facing = getBlockState().getValue(FACING);
+        Vector3d torque = new Vector3d(); // 扭矩向量 (x,y,z)
             switch (facing) {
                 case DOWN:
-                    // 绕Z轴逆时针旋转（从上方看是逆时针）
-                    torque = new Vector3d(0, 0, forceMagnitude);
+                    // 绕Y轴逆时针旋转（从北方看是逆时针）
+                    torque = new Vector3d(0, -forceMagnitude, 0);
                     break;
                 case UP:
-                    // 绕Z轴顺时针旋转（从上方看是顺时针，所以取负）
-                    torque = new Vector3d(0, 0, -forceMagnitude);
-                    break;
-                case NORTH:
-                    // 绕Y轴逆时针旋转（从北方看是逆时针）
+                    // 绕Y轴顺时针旋转（从南方看是顺时针，取负）
                     torque = new Vector3d(0, forceMagnitude, 0);
                     break;
+                case NORTH:
+                    // 绕Z轴逆时针旋转（从上方看是逆时针）
+                    torque = new Vector3d(0, 0, -forceMagnitude);
+                    break;
                 case SOUTH:
-                    // 绕Y轴顺时针旋转（从南方看是顺时针，取负）
-                    torque = new Vector3d(0, -forceMagnitude, 0);
+                    // 绕Z轴顺时针旋转（从上方看是顺时针，所以取负）
+                    torque = new Vector3d(0, 0, forceMagnitude);
                     break;
                 case EAST:
                     // 绕X轴逆时针旋转（从东方看是逆时针）
-                    torque = new Vector3d(forceMagnitude, 0, 0);
+                    torque = new Vector3d(-forceMagnitude, 0, 0);
                     break;
                 case WEST:
                     // 绕X轴顺时针旋转（从西方看是顺时针，取负）
-                    torque = new Vector3d(-forceMagnitude, 0, 0);
+                    torque = new Vector3d(forceMagnitude, 0, 0);
                     break;
                 default:
                     // 默认不施加力
                     torque = new Vector3d();
                     break;
             }
-            rotatordata data = new rotatordata();
-            data.setship(ship);
-            data.setforce(torque);
-            data.setpos(pos);
-            Executiveforce.rotatorput(data);
-            ForceInducedShip.getOrCreate(ship);
-        }else if (currentTick % (1 * 2) == 0){
-            Vector3d pos =new Vector3d(getBlockPos().getX(),getBlockPos().getY(),getBlockPos().getZ());
-            ServerShip ship = VSGameUtilsKt.getShipObjectManagingPos((ServerLevel) getLevel(), pos);
-            if(ship == null){return;}
-            rotatordata data = new rotatordata();
-            data.setship(ship);
-            data.setpos(pos);
-            data.setforce(new Vector3d(0,0,0));
-            Executiveforce.rotatorput(data);
-            Executiveforce.rotatorremove(data);
-        }
-        prevPowered = powered;
+        force = torque;
 
+        }else if (currentTick % (1 * 2) == 0){
+                force = new Vector3d(0,0,0);
+    }
     }
     public int getMaxInputSignal() {
         if (level == null) return 0;
@@ -100,4 +90,24 @@ public class rotatorblockentity extends KineticBlockEntity {
         }
         return max;
     }
+
+    @Override
+    public @NotNull String getDimension() {
+        return dimension.toString();
+    }
+    @VsBeta
+    @Override
+    public void physTick(@Nullable PhysShip ship, @NotNull PhysLevel physLevel) {
+        if (ship != null) {
+            rotatordata rotatordata= rotator.applyRotationAtPosition(force,new Vector3d(getBlockPos().getX(),getBlockPos().getY(),getBlockPos().getZ()));
+            ship.applyModelForce(rotatordata.getinPlaneForce1(), rotatordata.getpoint1());
+            ship.applyModelForce(rotatordata.getinPlaneForce2(), rotatordata.getpoint2());
+        }
+    }
+
+    @Override
+    public void setDimension(@NotNull String s) {
+
+    }
+
 }

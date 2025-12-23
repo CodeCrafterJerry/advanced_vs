@@ -1,19 +1,11 @@
 package net.ccvm.advancedvs.thruster;
 
-import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
-import net.ccvm.advancedvs.AdvancedVsMod;
 import net.ccvm.advancedvs.AdvancedVsModContents;
 import net.ccvm.advancedvs.Config;
-import net.ccvm.advancedvs.ship.Executiveforce;
-import net.ccvm.advancedvs.ship.ThrusterData;
-import net.ccvm.advancedvs.ship.ForceInducedShip;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -22,37 +14,39 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import javax.annotation.Nullable;
 import java.util.List;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.valkyrienskies.core.api.VsBeta;
+import org.valkyrienskies.core.api.ships.PhysShip;
 import org.valkyrienskies.core.api.ships.ServerShip;
+import org.valkyrienskies.core.api.util.PhysTickOnly;
+import org.valkyrienskies.core.api.world.PhysLevel;
+import org.valkyrienskies.core.api.world.properties.DimensionIdKt;
+import org.valkyrienskies.mod.api.BlockEntityPhysicsListener;
 import org.valkyrienskies.mod.common.VSGameUtilsKt;
-import org.valkyrienskies.mod.common.util.VectorConversionsMCKt;
 
-import static net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE;
-import static net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE;
+import static net.ccvm.advancedvs.ship.Thruster.applyforce;
 
-public class thrusterblockentity extends KineticBlockEntity implements IHaveGoggleInformation {
+@PhysTickOnly
+public class thrusterblockentity extends KineticBlockEntity implements IHaveGoggleInformation , BlockEntityPhysicsListener {
     private final SmartFluidTank internalTank = new SmartFluidTank(200, this::onTankChanged);
     public final IFluidHandler handler;  // ⚠️ 注意：是 public 字段，以便能力注册访问
     private boolean isThrust = false;
     private int currentTick = 0;
     private int speed = 1;
+    private int maxSpeed=0;
+    private int thrust=0;
+    private DimensionIdKt dimension;
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
@@ -136,30 +130,19 @@ public class thrusterblockentity extends KineticBlockEntity implements IHaveGogg
 
         if (getMaxInputSignal()>0&&getinternalTank().getFluidAmount()>10&&isThrust==false&currentTick % (1 * 2) == 0||getinternalTank().getFluidAmount()==10){
             isThrust=true;
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
+            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipManagingPos(level, getBlockPos());
             if (ship != null) {
-                //Create thruster data
-                ThrusterData data = new ThrusterData();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getNormal()));
-                data.setThrust(-5000*level.getBestNeighborSignal(getBlockPos())*(float)Config.generator_thruster_force);
-                data.setship(ship);
-                data.setPos(getBlockPos());
-                data.setmaxspeed((int) (getMaxInputSignal()*Config.generator_thruster_speed/14));
+                maxSpeed=(int) (getMaxInputSignal()*Config.generator_thruster_speed/14);
+                thrust= (int) (-5000*level.getBestNeighborSignal(getBlockPos())*(float)Config.generator_thruster_force);
                 internalTank.drain(10,IFluidHandler.FluidAction.EXECUTE);
-                //Create and add applier
-                Executiveforce.Thrusterput(data);
-                ForceInducedShip.getOrCreate(ship);
                 speed = getMaxInputSignal()*3;
 
             }
         } else {
-            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipObjectManagingPos(level, getBlockPos());
+            ServerShip ship = (ServerShip) VSGameUtilsKt.getShipManagingPos(level, getBlockPos());
             if (ship != null) {
-                ThrusterData data = new ThrusterData();
-                data.setDirection(VectorConversionsMCKt.toJOMLD(getBlockState().getValue(thrusterblock.FACING).getNormal()));
-                data.setPos(getBlockPos());
-                data.setship(ship);
-                Executiveforce.Thrusterremove(data);
+                maxSpeed=0;
+                thrust = 0;
                 speed =1;
             }
             isThrust = false;
@@ -207,4 +190,19 @@ public class thrusterblockentity extends KineticBlockEntity implements IHaveGogg
         return this.speed;
     };
 
+    @Override
+    public @NotNull String getDimension() {
+        return dimension.toString();
+    }
+
+    @VsBeta
+    @Override
+    public void physTick(@Nullable PhysShip physShip, @NotNull PhysLevel physLevel) {
+        applyforce(physShip,maxSpeed,thrust,getBlockPos(),getBlockState());
+    }
+
+    @Override
+    public void setDimension(@NotNull String s) {
+
+    }
 }
